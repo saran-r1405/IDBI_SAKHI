@@ -58,7 +58,7 @@ function SakhiPage() {
     const text = last.parts.map((p: any) => (p.type === "text" ? p.text : "")).join(" ");
     if (!text) return;
     const utt = new SpeechSynthesisUtterance(text.slice(0, 500));
-    utt.lang = language === "hi" ? "hi-IN" : language === "ta" ? "ta-IN" : language === "te" ? "te-IN" : language === "kn" ? "kn-IN" : "en-IN";
+    utt.lang = bcp47(language);
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utt);
   }, [messages, status, voice, language]);
