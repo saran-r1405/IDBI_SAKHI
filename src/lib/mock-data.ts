@@ -85,11 +85,12 @@ export function computeWellnessScore() {
 }
 
 export const languages = [
-  { code: "en", label: "English", greeting: "Hello" },
-  { code: "hi", label: "हिन्दी", greeting: "नमस्ते" },
-  { code: "ta", label: "தமிழ்", greeting: "வணக்கம்" },
-  { code: "te", label: "తెలుగు", greeting: "నమస్కారం" },
-  { code: "kn", label: "ಕನ್ನಡ", greeting: "ನಮಸ್ಕಾರ" },
+  { code: "en", label: "English", greeting: "Hello", bcp47: "en-IN" },
+  { code: "hi", label: "हिन्दी", greeting: "नमस्ते", bcp47: "hi-IN" },
+  { code: "ta", label: "தமிழ்", greeting: "வணக்கம்", bcp47: "ta-IN" },
+  { code: "te", label: "తెలుగు", greeting: "నమస్కారం", bcp47: "te-IN" },
+  { code: "kn", label: "ಕನ್ನಡ", greeting: "ನಮಸ್ಕಾರ", bcp47: "kn-IN" },
+  { code: "ml", label: "മലയാളം", greeting: "നമസ്കാരം", bcp47: "ml-IN" },
 ] as const;
 
 export type LanguageCode = (typeof languages)[number]["code"];
