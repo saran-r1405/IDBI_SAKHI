@@ -12,6 +12,8 @@ import { SakhiAvatar } from "@/components/sakhi-avatar";
 import { languages, type LanguageCode } from "@/lib/mock-data";
 import { useUIStore } from "@/lib/store";
 
+const bcp47 = (code: LanguageCode) => languages.find((l) => l.code === code)?.bcp47 ?? "en-IN";
+
 export const Route = createFileRoute("/_authenticated/sakhi")({
   head: () => ({ meta: [{ title: "Sakhi AI — Your Wealth Advisor" }] }),
   component: SakhiPage,
@@ -23,6 +25,7 @@ const greetings: Record<LanguageCode, string> = {
   ta: "வணக்கம் ராஜேஷ்! நான் சகி, உங்கள் தனிப்பட்ட செல்வ ஆலோசகர். எதுவும் கேளுங்கள்.",
   te: "నమస్కారం రాజేష్! నేను సఖి, మీ వ్యక్తిగత సంపద సలహాదారు.",
   kn: "ನಮಸ್ಕಾರ ರಾಜೇಶ್! ನಾನು ಸಖಿ, ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಸಂಪತ್ತು ಸಲಹೆಗಾರ್ತಿ.",
+  ml: "നമസ്കാരം രാജേഷ്! ഞാൻ സഖി, നിങ്ങളുടെ വ്യക്തിഗത സമ്പത്ത് ഉപദേഷ്ടാവാണ്.",
 };
 
 function SakhiPage() {
@@ -55,7 +58,7 @@ function SakhiPage() {
     const text = last.parts.map((p: any) => (p.type === "text" ? p.text : "")).join(" ");
     if (!text) return;
     const utt = new SpeechSynthesisUtterance(text.slice(0, 500));
-    utt.lang = language === "hi" ? "hi-IN" : language === "ta" ? "ta-IN" : language === "te" ? "te-IN" : language === "kn" ? "kn-IN" : "en-IN";
+    utt.lang = bcp47(language);
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utt);
   }, [messages, status, voice, language]);
@@ -69,7 +72,7 @@ function SakhiPage() {
       return;
     }
     const rec = new SR();
-    rec.lang = language === "hi" ? "hi-IN" : language === "ta" ? "ta-IN" : language === "te" ? "te-IN" : language === "kn" ? "kn-IN" : "en-IN";
+    rec.lang = bcp47(language);
     rec.interimResults = false;
     rec.onresult = (e: any) => setInput(e.results[0][0].transcript);
     rec.onend = () => setListening(false);

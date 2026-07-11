@@ -1,7 +1,7 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import {
-  LayoutDashboard, Bot, HeartPulse, TrendingUp, PieChart, Target, Bell, Settings, LogOut, Wallet, ChartLine,
+  LayoutDashboard, Bot, HeartPulse, TrendingUp, PieChart, Target, Bell, Settings, LogOut, Wallet, ChartLine, PhoneCall, Headphones,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUIStore } from "@/lib/store";
@@ -11,6 +11,8 @@ import { useQueryClient } from "@tanstack/react-query";
 const nav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/sakhi", label: "Sakhi AI", icon: Bot },
+  { to: "/voice-rm", label: "Voice RM", icon: PhoneCall },
+  { to: "/call-center", label: "Call Center", icon: Headphones },
   { to: "/wellness", label: "Wellness", icon: HeartPulse },
   { to: "/advisor", label: "Advisor", icon: TrendingUp },
   { to: "/spending", label: "Spending", icon: ChartLine },

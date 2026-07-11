@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AuthenticatedWellnessRouteImport } from './routes/_authenticated/wellness'
+import { Route as AuthenticatedVoiceRmRouteImport } from './routes/_authenticated/voice-rm'
 import { Route as AuthenticatedSpendingRouteImport } from './routes/_authenticated/spending'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedSakhiRouteImport } from './routes/_authenticated/sakhi'
@@ -21,6 +22,7 @@ import { Route as AuthenticatedRemindersRouteImport } from './routes/_authentica
 import { Route as AuthenticatedPortfolioRouteImport } from './routes/_authenticated/portfolio'
 import { Route as AuthenticatedGoalsRouteImport } from './routes/_authenticated/goals'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedCallCenterRouteImport } from './routes/_authenticated/call-center'
 import { Route as AuthenticatedAdvisorRouteImport } from './routes/_authenticated/advisor'
 
 const AuthRoute = AuthRouteImport.update({
@@ -45,6 +47,11 @@ const ApiChatRoute = ApiChatRouteImport.update({
 const AuthenticatedWellnessRoute = AuthenticatedWellnessRouteImport.update({
   id: '/wellness',
   path: '/wellness',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedVoiceRmRoute = AuthenticatedVoiceRmRouteImport.update({
+  id: '/voice-rm',
+  path: '/voice-rm',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedSpendingRoute = AuthenticatedSpendingRouteImport.update({
@@ -82,6 +89,11 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCallCenterRoute = AuthenticatedCallCenterRouteImport.update({
+  id: '/call-center',
+  path: '/call-center',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAdvisorRoute = AuthenticatedAdvisorRouteImport.update({
   id: '/advisor',
   path: '/advisor',
@@ -92,6 +104,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/advisor': typeof AuthenticatedAdvisorRoute
+  '/call-center': typeof AuthenticatedCallCenterRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/goals': typeof AuthenticatedGoalsRoute
   '/portfolio': typeof AuthenticatedPortfolioRoute
@@ -99,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/sakhi': typeof AuthenticatedSakhiRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/spending': typeof AuthenticatedSpendingRoute
+  '/voice-rm': typeof AuthenticatedVoiceRmRoute
   '/wellness': typeof AuthenticatedWellnessRoute
   '/api/chat': typeof ApiChatRoute
 }
@@ -106,6 +120,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/advisor': typeof AuthenticatedAdvisorRoute
+  '/call-center': typeof AuthenticatedCallCenterRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/goals': typeof AuthenticatedGoalsRoute
   '/portfolio': typeof AuthenticatedPortfolioRoute
@@ -113,6 +128,7 @@ export interface FileRoutesByTo {
   '/sakhi': typeof AuthenticatedSakhiRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/spending': typeof AuthenticatedSpendingRoute
+  '/voice-rm': typeof AuthenticatedVoiceRmRoute
   '/wellness': typeof AuthenticatedWellnessRoute
   '/api/chat': typeof ApiChatRoute
 }
@@ -122,6 +138,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/advisor': typeof AuthenticatedAdvisorRoute
+  '/_authenticated/call-center': typeof AuthenticatedCallCenterRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/goals': typeof AuthenticatedGoalsRoute
   '/_authenticated/portfolio': typeof AuthenticatedPortfolioRoute
@@ -129,6 +146,7 @@ export interface FileRoutesById {
   '/_authenticated/sakhi': typeof AuthenticatedSakhiRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/spending': typeof AuthenticatedSpendingRoute
+  '/_authenticated/voice-rm': typeof AuthenticatedVoiceRmRoute
   '/_authenticated/wellness': typeof AuthenticatedWellnessRoute
   '/api/chat': typeof ApiChatRoute
 }
@@ -138,6 +156,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/advisor'
+    | '/call-center'
     | '/dashboard'
     | '/goals'
     | '/portfolio'
@@ -145,6 +164,7 @@ export interface FileRouteTypes {
     | '/sakhi'
     | '/settings'
     | '/spending'
+    | '/voice-rm'
     | '/wellness'
     | '/api/chat'
   fileRoutesByTo: FileRoutesByTo
@@ -152,6 +172,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/advisor'
+    | '/call-center'
     | '/dashboard'
     | '/goals'
     | '/portfolio'
@@ -159,6 +180,7 @@ export interface FileRouteTypes {
     | '/sakhi'
     | '/settings'
     | '/spending'
+    | '/voice-rm'
     | '/wellness'
     | '/api/chat'
   id:
@@ -167,6 +189,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/advisor'
+    | '/_authenticated/call-center'
     | '/_authenticated/dashboard'
     | '/_authenticated/goals'
     | '/_authenticated/portfolio'
@@ -174,6 +197,7 @@ export interface FileRouteTypes {
     | '/_authenticated/sakhi'
     | '/_authenticated/settings'
     | '/_authenticated/spending'
+    | '/_authenticated/voice-rm'
     | '/_authenticated/wellness'
     | '/api/chat'
   fileRoutesById: FileRoutesById
@@ -220,6 +244,13 @@ declare module '@tanstack/react-router' {
       path: '/wellness'
       fullPath: '/wellness'
       preLoaderRoute: typeof AuthenticatedWellnessRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/voice-rm': {
+      id: '/_authenticated/voice-rm'
+      path: '/voice-rm'
+      fullPath: '/voice-rm'
+      preLoaderRoute: typeof AuthenticatedVoiceRmRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/spending': {
@@ -271,6 +302,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/call-center': {
+      id: '/_authenticated/call-center'
+      path: '/call-center'
+      fullPath: '/call-center'
+      preLoaderRoute: typeof AuthenticatedCallCenterRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/advisor': {
       id: '/_authenticated/advisor'
       path: '/advisor'
@@ -283,6 +321,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdvisorRoute: typeof AuthenticatedAdvisorRoute
+  AuthenticatedCallCenterRoute: typeof AuthenticatedCallCenterRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedGoalsRoute: typeof AuthenticatedGoalsRoute
   AuthenticatedPortfolioRoute: typeof AuthenticatedPortfolioRoute
@@ -290,11 +329,13 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSakhiRoute: typeof AuthenticatedSakhiRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedSpendingRoute: typeof AuthenticatedSpendingRoute
+  AuthenticatedVoiceRmRoute: typeof AuthenticatedVoiceRmRoute
   AuthenticatedWellnessRoute: typeof AuthenticatedWellnessRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdvisorRoute: AuthenticatedAdvisorRoute,
+  AuthenticatedCallCenterRoute: AuthenticatedCallCenterRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedGoalsRoute: AuthenticatedGoalsRoute,
   AuthenticatedPortfolioRoute: AuthenticatedPortfolioRoute,
@@ -302,6 +343,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSakhiRoute: AuthenticatedSakhiRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedSpendingRoute: AuthenticatedSpendingRoute,
+  AuthenticatedVoiceRmRoute: AuthenticatedVoiceRmRoute,
   AuthenticatedWellnessRoute: AuthenticatedWellnessRoute,
 }
 

@@ -41,6 +41,69 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_preferences: {
+        Row: {
+          best_contact_time: string
+          engagement_score: number
+          id: string
+          preferred_channel: string
+          response_rate: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          best_contact_time?: string
+          engagement_score?: number
+          id?: string
+          preferred_channel?: string
+          response_rate?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          best_contact_time?: string
+          engagement_score?: number
+          id?: string
+          preferred_channel?: string
+          response_rate?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      fd_recommendations: {
+        Row: {
+          amount: number
+          created_at: string
+          expected_return: number
+          id: string
+          interest_rate: number
+          status: string
+          tenor_months: number
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          expected_return: number
+          id?: string
+          interest_rate: number
+          status?: string
+          tenor_months: number
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          expected_return?: number
+          id?: string
+          interest_rate?: number
+          status?: string
+          tenor_months?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       goals: {
         Row: {
           created_at: string
@@ -70,6 +133,78 @@ export type Database = {
           target_date?: string | null
           title?: string
           type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      payment_reminders: {
+        Row: {
+          amount: number | null
+          channel: string
+          created_at: string
+          due_date: string
+          id: string
+          status: string
+          title: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number | null
+          channel?: string
+          created_at?: string
+          due_date: string
+          id?: string
+          status?: string
+          title: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          amount?: number | null
+          channel?: string
+          created_at?: string
+          due_date?: string
+          id?: string
+          status?: string
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      policy_recommendations: {
+        Row: {
+          category: string
+          cover_amount: number | null
+          created_at: string
+          description: string | null
+          id: string
+          premium: number | null
+          status: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          category: string
+          cover_amount?: number | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          premium?: number | null
+          status?: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          cover_amount?: number | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          premium?: number | null
+          status?: string
+          title?: string
           user_id?: string
         }
         Relationships: []
@@ -133,6 +268,84 @@ export type Database = {
           id?: string
           title?: string
           type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      scheme_recommendations: {
+        Row: {
+          benefit: string | null
+          created_at: string
+          description: string | null
+          eligibility: string | null
+          id: string
+          scheme_name: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          benefit?: string | null
+          created_at?: string
+          description?: string | null
+          eligibility?: string | null
+          id?: string
+          scheme_name: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          benefit?: string | null
+          created_at?: string
+          description?: string | null
+          eligibility?: string | null
+          id?: string
+          scheme_name?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      voice_calls: {
+        Row: {
+          created_at: string
+          duration_seconds: number | null
+          id: string
+          language: string
+          next_followup: string | null
+          purpose: string
+          recommendations: string | null
+          scheduled_at: string
+          sentiment: string | null
+          status: string
+          summary: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          duration_seconds?: number | null
+          id?: string
+          language?: string
+          next_followup?: string | null
+          purpose: string
+          recommendations?: string | null
+          scheduled_at?: string
+          sentiment?: string | null
+          status?: string
+          summary?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          duration_seconds?: number | null
+          id?: string
+          language?: string
+          next_followup?: string | null
+          purpose?: string
+          recommendations?: string | null
+          scheduled_at?: string
+          sentiment?: string | null
+          status?: string
+          summary?: string | null
           user_id?: string
         }
         Relationships: []
