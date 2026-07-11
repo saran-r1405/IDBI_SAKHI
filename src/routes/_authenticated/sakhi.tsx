@@ -12,6 +12,8 @@ import { SakhiAvatar } from "@/components/sakhi-avatar";
 import { languages, type LanguageCode } from "@/lib/mock-data";
 import { useUIStore } from "@/lib/store";
 
+const bcp47 = (code: LanguageCode) => languages.find((l) => l.code === code)?.bcp47 ?? "en-IN";
+
 export const Route = createFileRoute("/_authenticated/sakhi")({
   head: () => ({ meta: [{ title: "Sakhi AI — Your Wealth Advisor" }] }),
   component: SakhiPage,
