@@ -72,7 +72,7 @@ function SakhiPage() {
       return;
     }
     const rec = new SR();
-    rec.lang = language === "hi" ? "hi-IN" : language === "ta" ? "ta-IN" : language === "te" ? "te-IN" : language === "kn" ? "kn-IN" : "en-IN";
+    rec.lang = bcp47(language);
     rec.interimResults = false;
     rec.onresult = (e: any) => setInput(e.results[0][0].transcript);
     rec.onend = () => setListening(false);
