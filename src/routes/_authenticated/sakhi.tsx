@@ -9,7 +9,17 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SakhiAvatar } from "@/components/sakhi-avatar";
-import { languages, type LanguageCode, holdings, totalWealth, monthlySpending, computeWellnessScore, spending, wealthGrowth } from "@/lib/mock-data";
+import {
+  languages,
+  type LanguageCode,
+  holdings,
+  totalWealth,
+  monthlySpending,
+  computeWellnessScore,
+  spending,
+  wealthGrowth,
+  customer,
+} from "@/lib/mock-data";
 import { useUIStore } from "@/lib/store";
 
 const bcp47 = (code: LanguageCode) => languages.find((l) => l.code === code)?.bcp47 ?? "en-IN";
@@ -44,20 +54,20 @@ function SakhiPage() {
   const recognitionRef = useRef<any>(null);
 
   const { score } = computeWellnessScore();
+  const chatContext = {
+    customer,
+    totalWealth,
+    holdings,
+    monthlySpending,
+    financialWellnessScore: score,
+    spendingByCategory: spending,
+    wealthGrowthHistory: wealthGrowth,
+  };
   
-  const { messages, append, status, error } = useChat({
-    api: "/api/chat",
-    body: { 
-      userName,
-      contextData: {
-        totalWealth,
-        holdings,
-        monthlySpending,
-        financialWellnessScore: score,
-        spendingByCategory: spending,
-        wealthGrowthHistory: wealthGrowth
-      }
-    },
+  const { messages, sendMessage, status, error } = useChat({
+    transport: new DefaultChatTransport({
+      api: "/api/chat",
+    }),
   });
 
   const speaking = status === "streaming";
@@ -104,7 +114,15 @@ function SakhiPage() {
     e?.preventDefault();
     const t = input.trim();
     if (!t || status === "streaming") return;
-    append({ role: "user", content: t });
+    sendMessage(
+      { text: t },
+      {
+        body: {
+          userName,
+          contextData: chatContext,
+        },
+      },
+    );
     setInput("");
   }
 
@@ -172,7 +190,17 @@ function SakhiPage() {
                 {suggestions.map((s) => (
                   <button
                     key={s}
-                    onClick={() => append({ role: "user", content: s })}
+                    onClick={() =>
+                      sendMessage(
+                        { text: s },
+                        {
+                          body: {
+                            userName,
+                            contextData: chatContext,
+                          },
+                        },
+                      )
+                    }
                     className="text-left text-xs rounded-xl border border-border/60 bg-card/40 p-3 hover:border-primary/60 hover:bg-primary/5 transition"
                   >
                     {s}
