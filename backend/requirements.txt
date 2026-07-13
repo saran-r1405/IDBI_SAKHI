@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+ollama
+pydantic
+langchain
+langchain-community
+chromadb
+sentence-transformers
+supabase
+python-dotenv

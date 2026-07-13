@@ -3,13 +3,13 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Mic, MicOff, Send, Volume2, VolumeX } from "lucide-react";
+import { Mic, MicOff, Send, Volume2, VolumeX, Type, Contrast } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SakhiAvatar } from "@/components/sakhi-avatar";
-import { languages, type LanguageCode } from "@/lib/mock-data";
+import { languages, type LanguageCode, holdings, totalWealth, monthlySpending, computeWellnessScore, spending, wealthGrowth } from "@/lib/mock-data";
 import { useUIStore } from "@/lib/store";
 
 const bcp47 = (code: LanguageCode) => languages.find((l) => l.code === code)?.bcp47 ?? "en-IN";
@@ -19,26 +19,45 @@ export const Route = createFileRoute("/_authenticated/sakhi")({
   component: SakhiPage,
 });
 
-const greetings: Record<LanguageCode, string> = {
-  en: "Hello Rajesh! I'm Sakhi, your personal wealth advisor. Ask me anything about your money.",
-  hi: "नमस्ते राजेश! मैं सखी हूँ, आपकी निजी संपत्ति सलाहकार। पैसों के बारे में कुछ भी पूछें।",
-  ta: "வணக்கம் ராஜேஷ்! நான் சகி, உங்கள் தனிப்பட்ட செல்வ ஆலோசகர். எதுவும் கேளுங்கள்.",
-  te: "నమస్కారం రాజేష్! నేను సఖి, మీ వ్యక్తిగత సంపద సలహాదారు.",
-  kn: "ನಮಸ್ಕಾರ ರಾಜೇಶ್! ನಾನು ಸಖಿ, ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಸಂಪತ್ತು ಸಲಹೆಗಾರ್ತಿ.",
-  ml: "നമസ്കാരം രാജേഷ്! ഞാൻ സഖി, നിങ്ങളുടെ വ്യക്തിഗത സമ്പത്ത് ഉപദേഷ്ടാവാണ്.",
-};
+const greetings = (name: string): Record<LanguageCode, string> => ({
+  en: `Hello ${name}! I'm Sakhi AI. I've analyzed your recent financial activity and found a few opportunities to improve your savings and investment growth.`,
+  hi: `नमस्ते ${name}! मैं सखी हूँ। मैंने आपकी हालिया वित्तीय गतिविधियों का विश्लेषण किया है...`,
+  ta: `வணக்கம் ${name}! நான் சகி AI. உங்கள் சமீபத்திய நிதி செயல்பாடுகளை நான் பகுப்பாய்வு செய்துள்ளேன்...`,
+  te: `నమస్కారం ${name}! నేను సఖి AI...`,
+  kn: `ನಮಸ್ಕಾರ ${name}! ನಾನು ಸಖಿ AI...`,
+  ml: `നമസ്കാരം ${name}! ഞാൻ സഖി AI...`,
+});
 
 function SakhiPage() {
+  const { user } = Route.useRouteContext();
+  const userName = user?.user_metadata?.full_name || "Rajesh"; // Prompt specified Rajesh in example
   const language = useUIStore((s) => s.language);
   const setLanguage = useUIStore((s) => s.setLanguage);
+  
   const [input, setInput] = useState("");
   const [voice, setVoice] = useState(false);
   const [listening, setListening] = useState(false);
+  const [largeFont, setLargeFont] = useState(false);
+  const [highContrast, setHighContrast] = useState(false);
+  
   const listRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
 
-  const { messages, sendMessage, status, error } = useChat({
-    transport: new DefaultChatTransport({ api: "/api/chat" }),
+  const { score } = computeWellnessScore();
+  
+  const { messages, append, status, error } = useChat({
+    api: "/api/chat",
+    body: { 
+      userName,
+      contextData: {
+        totalWealth,
+        holdings,
+        monthlySpending,
+        financialWellnessScore: score,
+        spendingByCategory: spending,
+        wealthGrowthHistory: wealthGrowth
+      }
+    },
   });
 
   const speaking = status === "streaming";
@@ -85,21 +104,28 @@ function SakhiPage() {
     e?.preventDefault();
     const t = input.trim();
     if (!t || status === "streaming") return;
-    sendMessage({ text: t });
+    append({ role: "user", content: t });
     setInput("");
   }
 
   const suggestions = [
-    "How can I improve my wellness score?",
-    "Suggest a good SIP for me",
-    "Where am I overspending?",
-    "How much should I save for retirement?",
+    "Analyze My Spending",
+    "Improve My Savings",
+    "Recommend Investments",
+    "Check Financial Wellness",
+    "Track My Goals",
+    "Explain My FD",
+    "Explain Insurance Plans",
+    "Tax Saving Suggestions",
+    "Loan Eligibility",
+    "EMI Planning",
+    "Predictive Insights"
   ];
 
   return (
-    <div className="grid gap-6 md:grid-cols-[320px_1fr]">
+    <div className={`grid gap-6 md:grid-cols-[320px_1fr] ${highContrast ? 'contrast-125 saturate-150' : ''} ${largeFont ? 'text-lg' : ''}`}>
       {/* Avatar column */}
-      <div className="glass rounded-3xl p-6 flex flex-col items-center">
+      <div className={`glass rounded-3xl p-6 flex flex-col items-center ${highContrast ? 'border-2 border-primary/50 bg-background/95' : ''}`}>
         <SakhiAvatar speaking={speaking} />
         <div className="mt-4 text-center">
           <div className="text-lg font-bold">Sakhi AI</div>
@@ -121,6 +147,16 @@ function SakhiPage() {
             {voice ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
             {voice ? "Voice on" : "Voice off"}
           </Button>
+          <div className="flex gap-2">
+            <Button variant={largeFont ? "default" : "outline"} className="flex-1" onClick={() => setLargeFont(!largeFont)}>
+              <Type className="size-4 mr-2" />
+              {largeFont ? "A+" : "A"}
+            </Button>
+            <Button variant={highContrast ? "default" : "outline"} className="flex-1" onClick={() => setHighContrast(!highContrast)}>
+              <Contrast className="size-4 mr-2" />
+              Contrast
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -130,13 +166,13 @@ function SakhiPage() {
           {messages.length === 0 && (
             <div className="space-y-4">
               <div className="rounded-2xl bg-secondary/60 px-4 py-3 max-w-[85%] text-sm">
-                {greetings[language]}
+                {greetings(userName)[language]}
               </div>
               <div className="grid grid-cols-2 gap-2">
                 {suggestions.map((s) => (
                   <button
                     key={s}
-                    onClick={() => sendMessage({ text: s })}
+                    onClick={() => append({ role: "user", content: s })}
                     className="text-left text-xs rounded-xl border border-border/60 bg-card/40 p-3 hover:border-primary/60 hover:bg-primary/5 transition"
                   >
                     {s}

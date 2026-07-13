@@ -1,108 +1,92 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { Headphones, PhoneCall, PhoneMissed, PhoneIncoming, Smile, Target } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { PageHeader } from "@/components/app-shell";
-import { Badge } from "@/components/ui/badge";
+import { useState } from "react";
+import { ActiveCallsList } from "@/components/call-center/ActiveCallsList";
+import { CallSummaryModal } from "@/components/call-center/CallSummaryModal";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Headset, History, BarChart3 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/call-center")({
-  head: () => ({ meta: [{ title: "Call Center — IDBI Sakhi AI" }] }),
   component: CallCenterPage,
 });
 
-type Call = {
-  id: string;
-  purpose: string;
-  status: string;
-  scheduled_at: string;
-  duration_seconds: number | null;
-  sentiment: string | null;
-  summary: string | null;
-  next_followup: string | null;
-  language: string;
-};
-
-const kpis = [
-  { label: "Active Calls", value: 1, icon: PhoneCall, tone: "text-primary" },
-  { label: "Scheduled", value: 5, icon: PhoneIncoming, tone: "text-sky-600" },
-  { label: "Missed", value: 2, icon: PhoneMissed, tone: "text-destructive" },
-  { label: "Positive Sentiment", value: "82%", icon: Smile, tone: "text-emerald-600" },
-  { label: "Recommendation Success", value: "64%", icon: Target, tone: "text-fuchsia-600" },
-];
-
 function CallCenterPage() {
-  const [calls, setCalls] = useState<Call[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [selectedCall, setSelectedCall] = useState<any>(null);
 
-  useEffect(() => {
-    (async () => {
-      const { data } = await supabase
-        .from("voice_calls")
-        .select("*")
-        .order("scheduled_at", { ascending: false })
-        .limit(50);
-      setCalls((data as Call[]) ?? []);
-      setLoading(false);
-    })();
-  }, []);
+  // Mock call data for demonstration of the modal
+  const mockCallData = {
+    id: "CALL-1028",
+    customer: "Vikram Singh",
+    purpose: "Term Insurance Recommendation",
+    recommendations: ["Max Life Term Plan (₹1Cr Cover)", "ICICI Pru iProtect Smart"],
+    followUpDate: "Tomorrow at 10:00 AM"
+  };
 
   return (
-    <div>
-      <PageHeader
-        title="Call Center Dashboard"
-        description="Live AI voice operations across your customer base"
-        icon={Headphones}
+    <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
+      <div className="flex items-center justify-between space-y-2">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+            <Headset className="h-8 w-8 text-primary" />
+            AI Call Center Dashboard
+          </h2>
+          <p className="text-muted-foreground">
+            Monitor live AI calls, view history, and intervene if necessary.
+          </p>
+        </div>
+        <div className="flex items-center space-x-2">
+          <Button variant="outline" onClick={() => setSelectedCall(mockCallData)}>
+            <History className="mr-2 h-4 w-4" />
+            View Last Summary
+          </Button>
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Live Active Calls</CardTitle>
+            <div className="h-4 w-4 rounded-full bg-blue-500 animate-pulse" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">2</div>
+            <p className="text-xs text-muted-foreground">Currently in progress</p>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Avg Recommendation Success</CardTitle>
+            <BarChart3 className="h-4 w-4 text-green-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">42%</div>
+            <p className="text-xs text-muted-foreground">Accepted or Requested More Info</p>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Avg Customer Sentiment</CardTitle>
+            <span className="text-lg">😊</span>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">Positive</div>
+            <p className="text-xs text-muted-foreground">Based on last 50 calls</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="space-y-4 mt-8">
+        <h3 className="text-xl font-bold tracking-tight">Active Calls Map</h3>
+        <ActiveCallsList />
+      </div>
+
+      <CallSummaryModal 
+        isOpen={!!selectedCall} 
+        onClose={() => setSelectedCall(null)}
+        callData={selectedCall}
       />
-
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-        {kpis.map((k) => (
-          <div key={k.label} className="glass rounded-2xl p-4">
-            <k.icon className={`size-5 ${k.tone}`} />
-            <div className="mt-2 text-2xl font-bold">{k.value}</div>
-            <div className="text-xs text-muted-foreground">{k.label}</div>
-          </div>
-        ))}
-      </div>
-
-      <div className="glass mt-6 rounded-3xl p-6">
-        <h2 className="font-bold text-lg mb-4">Call History</h2>
-        {loading ? (
-          <div className="text-sm text-muted-foreground">Loading…</div>
-        ) : calls.length === 0 ? (
-          <div className="text-sm text-muted-foreground">No calls yet. Place one from the Voice RM page.</div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs text-muted-foreground">
-                <tr>
-                  <th className="py-2 pr-3">When</th>
-                  <th className="py-2 pr-3">Purpose</th>
-                  <th className="py-2 pr-3">Status</th>
-                  <th className="py-2 pr-3">Sentiment</th>
-                  <th className="py-2 pr-3">Language</th>
-                  <th className="py-2 pr-3">Duration</th>
-                  <th className="py-2 pr-3">Follow-up</th>
-                </tr>
-              </thead>
-              <tbody>
-                {calls.map((c) => (
-                  <tr key={c.id} className="border-t">
-                    <td className="py-2 pr-3 whitespace-nowrap">{new Date(c.scheduled_at).toLocaleString()}</td>
-                    <td className="py-2 pr-3 font-medium">{c.purpose}</td>
-                    <td className="py-2 pr-3"><Badge variant="outline">{c.status}</Badge></td>
-                    <td className="py-2 pr-3">
-                      {c.sentiment ? <Badge className="bg-emerald-600 hover:bg-emerald-600">{c.sentiment}</Badge> : "—"}
-                    </td>
-                    <td className="py-2 pr-3 uppercase text-xs">{c.language}</td>
-                    <td className="py-2 pr-3">{c.duration_seconds ? `${c.duration_seconds}s` : "—"}</td>
-                    <td className="py-2 pr-3">{c.next_followup ?? "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
     </div>
   );
 }

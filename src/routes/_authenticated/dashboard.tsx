@@ -1,11 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { Wallet, PiggyBank, TrendingUp, CreditCard, ArrowUpRight, ArrowDownRight, Sparkles } from "lucide-react";
+import { Wallet, PiggyBank, TrendingUp, CreditCard, ArrowUpRight, ArrowDownRight, Sparkles, Phone, PhoneForwarded, X, Check } from "lucide-react";
 import { AreaChart, Area, ResponsiveContainer, XAxis, YAxis, Tooltip, PieChart, Pie, Cell, BarChart, Bar } from "recharts";
 import { PageHeader } from "@/components/app-shell";
 import { customer, holdings, totalWealth, monthlySpending, wealthGrowth, allocation, spending, computeWellnessScore, formatINR } from "@/lib/mock-data";
 import { WellnessGauge } from "@/components/wellness-gauge";
 import { Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { CallRequestModal } from "@/components/call-request-modal";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — IDBI Sakhi AI" }] }),
@@ -13,6 +16,10 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 });
 
 function Dashboard() {
+  const { user } = Route.useRouteContext();
+  const [isCallModalOpen, setCallModalOpen] = useState(false);
+  const [permissionVisible, setPermissionVisible] = useState(true);
+
   const { score } = computeWellnessScore();
   const stats = [
     { label: "Total Wealth", value: totalWealth, icon: Wallet, tone: "primary", delta: "+4.2%" },
@@ -21,17 +28,56 @@ function Dashboard() {
     { label: "Loans", value: holdings.loans, icon: CreditCard, tone: "muted", delta: "-1.2%", down: true },
   ];
 
+  const userName = user?.user_metadata?.full_name || "Customer";
+  const fakeAccountNo = "IDBI **** 4821";
+
   return (
     <div>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="text-sm text-muted-foreground">Welcome back</div>
-          <h1 className="text-3xl font-bold">{customer.name} <span className="text-lg font-normal text-muted-foreground">· {customer.accountNo}</span></h1>
+          <h1 className="text-3xl font-bold">{userName} <span className="text-lg font-normal text-muted-foreground">· {fakeAccountNo}</span></h1>
         </div>
-        <Link to="/sakhi" className="inline-flex items-center gap-2 rounded-full brand-gradient px-4 py-2 text-sm font-medium text-primary-foreground shadow-lg">
-          <Sparkles className="size-4" /> Ask Sakhi AI
-        </Link>
+        <div className="flex gap-2">
+          <Button variant="outline" className="rounded-full shadow-sm gap-2" onClick={() => setCallModalOpen(true)}>
+            <Phone className="size-4" /> Request Call
+          </Button>
+          <Link to="/sakhi" preload="intent" className="inline-flex items-center gap-2 rounded-full brand-gradient px-4 py-2 text-sm font-medium text-primary-foreground shadow-lg transition-transform hover:scale-105 active:scale-95">
+            <Sparkles className="size-4" /> Ask Sakhi AI
+          </Link>
+        </div>
       </div>
+
+      {permissionVisible && (
+        <motion.div 
+          initial={{ opacity: 0, y: -10 }} 
+          animate={{ opacity: 1, y: 0 }} 
+          className="mb-6 rounded-2xl border border-primary/20 bg-primary/5 p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm"
+        >
+          <div className="flex items-center gap-4">
+            <div className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/20 text-primary">
+              <PhoneForwarded className="size-5" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-foreground">Incoming Call Request from Sakhi AI</h3>
+              <p className="text-sm text-muted-foreground">
+                Sakhi AI would like to discuss your upcoming Home Loan EMI and potential tax savings.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setPermissionVisible(false)}>
+              <X className="size-4 mr-1" /> Decline
+            </Button>
+            <Button size="sm" variant="secondary" onClick={() => { setPermissionVisible(false); setCallModalOpen(true); }}>
+              Schedule
+            </Button>
+            <Button size="sm" className="brand-gradient border-0 text-white" onClick={() => { setPermissionVisible(false); setCallModalOpen(true); }}>
+              <Check className="size-4 mr-1" /> Accept
+            </Button>
+          </div>
+        </motion.div>
+      )}
 
       <div className="grid gap-4 md:grid-cols-4">
         {stats.map((s, i) => (
@@ -141,6 +187,12 @@ function Dashboard() {
           </div>
         </div>
       </div>
+      
+      <CallRequestModal 
+        open={isCallModalOpen} 
+        onOpenChange={setCallModalOpen} 
+        userId={user?.id || ""} 
+      />
     </div>
   );
 }

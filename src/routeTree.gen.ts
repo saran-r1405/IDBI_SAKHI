@@ -14,7 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AuthenticatedWellnessRouteImport } from './routes/_authenticated/wellness'
-import { Route as AuthenticatedVoiceRmRouteImport } from './routes/_authenticated/voice-rm'
+import { Route as AuthenticatedVoiceManagerRouteImport } from './routes/_authenticated/voice-manager'
 import { Route as AuthenticatedSpendingRouteImport } from './routes/_authenticated/spending'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedSakhiRouteImport } from './routes/_authenticated/sakhi'
@@ -49,11 +49,12 @@ const AuthenticatedWellnessRoute = AuthenticatedWellnessRouteImport.update({
   path: '/wellness',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedVoiceRmRoute = AuthenticatedVoiceRmRouteImport.update({
-  id: '/voice-rm',
-  path: '/voice-rm',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
+const AuthenticatedVoiceManagerRoute =
+  AuthenticatedVoiceManagerRouteImport.update({
+    id: '/voice-manager',
+    path: '/voice-manager',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSpendingRoute = AuthenticatedSpendingRouteImport.update({
   id: '/spending',
   path: '/spending',
@@ -112,7 +113,7 @@ export interface FileRoutesByFullPath {
   '/sakhi': typeof AuthenticatedSakhiRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/spending': typeof AuthenticatedSpendingRoute
-  '/voice-rm': typeof AuthenticatedVoiceRmRoute
+  '/voice-manager': typeof AuthenticatedVoiceManagerRoute
   '/wellness': typeof AuthenticatedWellnessRoute
   '/api/chat': typeof ApiChatRoute
 }
@@ -128,7 +129,7 @@ export interface FileRoutesByTo {
   '/sakhi': typeof AuthenticatedSakhiRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/spending': typeof AuthenticatedSpendingRoute
-  '/voice-rm': typeof AuthenticatedVoiceRmRoute
+  '/voice-manager': typeof AuthenticatedVoiceManagerRoute
   '/wellness': typeof AuthenticatedWellnessRoute
   '/api/chat': typeof ApiChatRoute
 }
@@ -146,7 +147,7 @@ export interface FileRoutesById {
   '/_authenticated/sakhi': typeof AuthenticatedSakhiRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/spending': typeof AuthenticatedSpendingRoute
-  '/_authenticated/voice-rm': typeof AuthenticatedVoiceRmRoute
+  '/_authenticated/voice-manager': typeof AuthenticatedVoiceManagerRoute
   '/_authenticated/wellness': typeof AuthenticatedWellnessRoute
   '/api/chat': typeof ApiChatRoute
 }
@@ -164,7 +165,7 @@ export interface FileRouteTypes {
     | '/sakhi'
     | '/settings'
     | '/spending'
-    | '/voice-rm'
+    | '/voice-manager'
     | '/wellness'
     | '/api/chat'
   fileRoutesByTo: FileRoutesByTo
@@ -180,7 +181,7 @@ export interface FileRouteTypes {
     | '/sakhi'
     | '/settings'
     | '/spending'
-    | '/voice-rm'
+    | '/voice-manager'
     | '/wellness'
     | '/api/chat'
   id:
@@ -197,7 +198,7 @@ export interface FileRouteTypes {
     | '/_authenticated/sakhi'
     | '/_authenticated/settings'
     | '/_authenticated/spending'
-    | '/_authenticated/voice-rm'
+    | '/_authenticated/voice-manager'
     | '/_authenticated/wellness'
     | '/api/chat'
   fileRoutesById: FileRoutesById
@@ -246,11 +247,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWellnessRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/voice-rm': {
-      id: '/_authenticated/voice-rm'
-      path: '/voice-rm'
-      fullPath: '/voice-rm'
-      preLoaderRoute: typeof AuthenticatedVoiceRmRouteImport
+    '/_authenticated/voice-manager': {
+      id: '/_authenticated/voice-manager'
+      path: '/voice-manager'
+      fullPath: '/voice-manager'
+      preLoaderRoute: typeof AuthenticatedVoiceManagerRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/spending': {
@@ -329,7 +330,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSakhiRoute: typeof AuthenticatedSakhiRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedSpendingRoute: typeof AuthenticatedSpendingRoute
-  AuthenticatedVoiceRmRoute: typeof AuthenticatedVoiceRmRoute
+  AuthenticatedVoiceManagerRoute: typeof AuthenticatedVoiceManagerRoute
   AuthenticatedWellnessRoute: typeof AuthenticatedWellnessRoute
 }
 
@@ -343,7 +344,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSakhiRoute: AuthenticatedSakhiRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedSpendingRoute: AuthenticatedSpendingRoute,
-  AuthenticatedVoiceRmRoute: AuthenticatedVoiceRmRoute,
+  AuthenticatedVoiceManagerRoute: AuthenticatedVoiceManagerRoute,
   AuthenticatedWellnessRoute: AuthenticatedWellnessRoute,
 }
 
@@ -359,3 +360,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

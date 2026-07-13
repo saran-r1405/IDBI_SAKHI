@@ -1,6 +1,5 @@
 // Mock banking data for IDBI Sakhi AI demo (Rajesh Kumar)
 export const customer = {
-  name: "Rajesh Kumar",
   age: 32,
   city: "Mumbai",
   accountNo: "IDBI **** 4821",

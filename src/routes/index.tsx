@@ -96,7 +96,7 @@ function Landing() {
               </div>
               <div className="mt-5 space-y-3">
                 <ChatBubble side="left">
-                  Namaste Rajesh! Your wellness score improved to <b>72</b> this month. Shall
+                  Namaste! Your wellness score improved to <b>72</b> this month. Shall
                   I show your top saving opportunity?
                 </ChatBubble>
                 <ChatBubble side="right">Yes, and can you suggest an SIP?</ChatBubble>

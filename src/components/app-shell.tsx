@@ -11,7 +11,7 @@ import { useQueryClient } from "@tanstack/react-query";
 const nav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/sakhi", label: "Sakhi AI", icon: Bot },
-  { to: "/voice-rm", label: "Voice RM", icon: PhoneCall },
+  { to: "/voice-manager", label: "Voice RM", icon: PhoneCall },
   { to: "/call-center", label: "Call Center", icon: Headphones },
   { to: "/wellness", label: "Wellness", icon: HeartPulse },
   { to: "/advisor", label: "Advisor", icon: TrendingUp },
@@ -78,6 +78,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           {nav.slice(0, 5).map((i) => <MobileNavItem key={i.to} {...i} />)}
         </div>
       </nav>
+
+      {/* Floating Sakhi AI Assistant Button */}
+      <Link 
+        to="/sakhi"
+        preload="intent"
+        className="fixed bottom-20 right-4 md:bottom-8 md:right-8 z-50 grid size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300"
+        aria-label="Chat with Sakhi AI Wealth Advisor"
+      >
+        <Bot className="size-6 animate-pulse" />
+      </Link>
     </div>
   );
 }
@@ -88,6 +98,7 @@ function NavItem({ to, label, icon: Icon }: { to: string; label: string; icon: a
   return (
     <Link
       to={to}
+      preload="intent"
       className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition ${
         active ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-accent hover:text-foreground"
       }`}
@@ -103,6 +114,7 @@ function MobileNavItem({ to, label, icon: Icon }: { to: string; label: string; i
   return (
     <Link
       to={to}
+      preload="intent"
       className={`flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium ${active ? "text-primary" : "text-muted-foreground"}`}
     >
       <Icon className="size-5" /> {label}

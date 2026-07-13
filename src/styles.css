@@ -113,6 +113,8 @@ html[data-accessibility="true"] a {
     -webkit-backdrop-filter: blur(14px);
     border: 1px solid color-mix(in oklch, var(--border) 60%, transparent);
     box-shadow: var(--shadow-glass);
+    transform: translateZ(0);
+    will-change: transform, backdrop-filter;
   }
   .glass-strong {
     background: color-mix(in oklch, var(--card) 94%, transparent);
